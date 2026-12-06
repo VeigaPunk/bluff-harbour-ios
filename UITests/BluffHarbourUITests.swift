@@ -9,8 +9,10 @@ import XCTest
 //   BH_E2E_DIR    coordination directory shared with ci/web-peer.mjs (the file protocol is described at the top of
 //                 that script). Unset: the browser-interop parts are skipped with XCTSkip; the screenshots of the
 //                 title, solo table, lobby and join screens are still taken.
-// The tests run in name order (test1 … test6): test4 and test5 follow the browser's phase B started by test3's end;
-// test6 needs nothing from the others (it makes the start page fail and photographs the app's Retry message).
+// The tests run in name order (test1 … test6): test2a, test2b and test2c play solo tables (a first table on a fresh
+// install, a table played to the result screen, a launch over saved data shaped as the 1.0.0 game left it);
+// test4 and test5 follow the browser's phase B started by test3's end; test6 needs nothing from the others (it makes
+// the start page fail and photographs the app's Retry message).
 
 private let codePattern = "[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}"
 private let appPlayer = "iPhone"
@@ -54,25 +56,150 @@ final class BluffHarbourUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
     }
 
+    /// A fresh install's first Play: the first-table card ("Your first table", the table stakes, "Deal me in") over a
+    /// dealt table whose bots play on while the player's own turn waits; a stake on the card deals again at those
+    /// stakes; after the card, tips point at the dice and the picker until the first move.
     @MainActor
-    func test2SoloTable() throws {
-        let app = launch(reset: false)
+    func test2aFirstTable() throws {
+        let app = launch(reset: true)
         try waitForButton(app, "Play", timeout: 60).tap()
-        // #btn-bid reads "Bid" while no bid stands and "Raise" once one does.
-        let bid = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR label ==[c] %@", "Bid", "Raise")).firstMatch
-        try require("the solo table (Bid/Raise button, Liar! button or round HUD)", 45) {
-            bid.exists || button(app, "Liar!").exists || staticText(app, containing: "Round").exists
+        let card = staticText(app, containing: "Your first table")
+        let dealMeIn = button(app, "Deal me in")
+        try require("the first-table card (\"Your first table\", Deal me in)", 20) { card.exists && dealMeIn.exists }
+        for stake in ["Greenhorn", "Harbour", "Veteran"] {
+            try require("the \(stake) stake on the card", 10) { element(app, stake).exists }
         }
-        settle(4) // a bot or two act
-        shot("02-solo-table")
-        if poll(90, until: { bid.exists && bid.isEnabled && bid.isHittable }) {
-            print("tapping \(bid.label)")
-            bid.tap()
-            settle(1.5)
-            shot("03-solo-after-bid")
-        } else {
-            print("note: the Bid/Raise button never became enabled within 90 s; no 03-solo-after-bid.png")
+        settle(1)
+        shot("02-first-table-card")
+
+        // The card holds the player's turn clock (30 s a turn): the bots bid round to the player, then the table waits.
+        let bid = bidButton(app)
+        try require("my first turn while the card is open (the computer players bid round to me)", 60) {
+            bid.exists && bid.isEnabled
         }
+        settle(35)
+        guard card.exists, bid.exists, bid.isEnabled, !continueButton(app).exists else {
+            failShots += 1
+            shot("FAIL-\(testName)-\(failShots)")
+            throw UITestFailure(description: "35 s into my first turn with the card open the turn did not wait "
+                                + "(card \(card.exists), Bid enabled \(bid.exists && bid.isEnabled), reveal \(continueButton(app).exists))")
+        }
+        print("note: my turn waited 35 s under the first-table card")
+
+        // Greenhorn on the card deals the table again at those stakes, the card still open.
+        element(app, "Greenhorn").tap()
+        try require("the Greenhorn table (HUD) with the card still open", 20) {
+            shows(app, "Greenhorn table") && card.exists && shows(app, "A good table to learn on")
+        }
+        settle(1)
+        shot("02a-first-table-greenhorn")
+
+        dealMeIn.tap()
+        try require("the card to close", 10) { !card.exists }
+        let tips = ["Only you can see them", "Your move: choose how many"]
+        try require("a first-table tip at the dice or the picker", 60) { tips.contains { shows(app, $0) } }
+        try require("my turn (an enabled Bid/Raise button)", 90) { bid.exists && bid.isEnabled && bid.isHittable }
+        settle(1)
+        shot("02b-first-table-tips")
+        print("tapping \(bid.label)")
+        bid.tap()
+        try require("the tips to go after my first move", 10) { !tips.contains { shows(app, $0) } }
+        settle(1.5)
+        shot("03-solo-after-bid")
+    }
+
+    /// The second table (no card any more): Table setup keeps the stakes chosen on the card; heads-up against one
+    /// computer player, played by touch to the result screen, which reviews the player's decisions.
+    @MainActor
+    func test2bTableToResult() throws {
+        let app = launch(reset: false)
+        try waitForButton(app, "Table setup", timeout: 60).tap()
+        try require("the setup screen with the Greenhorn stakes chosen on the card", 20) {
+            shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
+        }
+        // The first computer player's card: one seat against you.
+        button(app, containing: "Old Mags").tap()
+        settle(1)
+        shot("02c-setup-heads-up-greenhorn")
+        try waitForButton(app, "Sit down", timeout: 10).tap()
+        let bid = bidButton(app)
+        try require("the heads-up Greenhorn table (10 dice)", 30) { shows(app, "Greenhorn table") && shows(app, "10 dice on the table") }
+        if staticText(app, containing: "Your first table").exists {
+            throw UITestFailure(description: "the first-table card came back on the second table")
+        }
+
+        // Bid when no bid stands, call every standing bid a lie, hurry the count: the table ends within minutes.
+        let liar = button(app, "Liar!")
+        var moves = 0
+        try require("the result screen", 300) {
+            if button(app, "Deal again").exists { return true }
+            let next = continueButton(app)
+            if next.exists && next.isHittable {
+                next.tap()
+            } else if liar.exists && liar.isEnabled && liar.isHittable {
+                liar.tap()
+                moves += 1
+            } else if bid.exists && bid.isEnabled && bid.isHittable {
+                bid.tap()
+                moves += 1
+            }
+            return false
+        }
+        print("note: the table ended after \(moves) moves of mine")
+        try require("the decisions review on the result screen", 10) { shows(app, "You chose like the Old Salt on") }
+        settle(1.5)
+        shot("03b-result-review")
+    }
+
+    /// An update installed over 1.0.0: the game's saved data as 1.0.0 left it (settings without table stakes, a record,
+    /// a player name; no first-table flag). Settings, record and name carry over, the first Play shows the card once,
+    /// and once read it stays away after a restart.
+    @MainActor
+    func test2cUpgradeOver100() throws {
+        let saved: [String: String] = [
+            "arcade.bluff-harbour.settings": #"{"bots":2,"onesWild":false,"exactCall":true,"v":2}"#,
+            "arcade.bluff-harbour.record": #"{"games":7,"wins":3,"bestPlace":1,"streak":1,"bestStreak":2}"#,
+            "arcade.bluff-harbour.name": #""Old Hand""#,
+            "arcade.bluff-harbour.muted": "false",
+        ]
+        let seed = try String(decoding: JSONSerialization.data(withJSONObject: saved, options: [.sortedKeys]), as: UTF8.self)
+        var app = launch(reset: true, extraArguments: ["-BHSeedStorage", seed])
+        try waitForButton(app, "Play", timeout: 60)
+        try require("the 1.0.0 record on the title screen", 10) { shows(app, "Tables won 3 of 7") }
+        settle(1)
+        shot("12-upgrade-title")
+
+        try waitForButton(app, "Join lobby", timeout: 10).tap()
+        let name = field(app, placeholder: "Your name")
+        try require("the name saved by 1.0.0 in the join screen", 20) { name.exists && fieldText(name) == "Old Hand" }
+        dismissKeyboard(app, tapping: "Join the table")
+        try waitForButton(app, "Back", timeout: 10).tap()
+        try waitForButton(app, "Play", timeout: 10).tap()
+        let card = staticText(app, containing: "Your first table")
+        try require("the first-table card on the first table after the update", 20) { card.exists }
+        try require("the 1.0.0 table settings (ones not wild, exact call, Harbour stakes)", 10) {
+            shows(app, "Ones not wild") && shows(app, "Exact call") && !shows(app, "Greenhorn table") && !shows(app, "Veteran table")
+        }
+        try require("three seats (two computer players, as saved)", 10) { shows(app, "15 dice on the table") }
+        settle(1)
+        shot("12a-upgrade-first-table")
+        button(app, "Deal me in").tap()
+        try require("the card to close", 10) { !card.exists }
+
+        // WebKit writes localStorage from its own process a moment later; let the card's flag land before the kill.
+        settle(3)
+        app.terminate()
+        app = launch(reset: false)
+        try waitForButton(app, "Play", timeout: 60).tap()
+        let bid = bidButton(app)
+        try require("the table after the restart", 30) { shows(app, "dice on the table") && bid.exists }
+        let tips = ["Only you can see them", "Your move: choose how many"]
+        try require("the first-table tips (the card was read before the restart)", 60) { tips.contains { shows(app, $0) } }
+        if poll(5, until: { staticText(app, containing: "Your first table").exists }) {
+            throw UITestFailure(description: "the first-table card came back after it was read and the app restarted")
+        }
+        settle(1)
+        shot("12b-upgrade-after-restart")
     }
 
     @MainActor
@@ -293,6 +420,29 @@ final class BluffHarbourUITests: XCTestCase {
     @MainActor
     private func button(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+    }
+
+    @MainActor
+    private func button(_ app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
+    }
+
+    /// Any element whose whole label is `label` (the table-stakes choices are buttons with role="radio").
+    @MainActor
+    private func element(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+    }
+
+    /// #btn-bid reads "Bid" while no bid stands and "Raise" once one does.
+    @MainActor
+    private func bidButton(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR label ==[c] %@", "Bid", "Raise")).firstMatch
+    }
+
+    /// #btn-continue after a reveal: "Next round ›", or "Final tally ›" when the table is decided for you.
+    @MainActor
+    private func continueButton(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@", "Next round", "Final tally")).firstMatch
     }
 
     @MainActor

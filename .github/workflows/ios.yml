@@ -288,13 +288,13 @@ jobs:
         timeout-minutes: 1
         run: |
           # The subshell runs without errexit, so the exit status reaches the file even when the player fails.
-          ( set +e; node ci/web-peer.mjs --dir "$BH_E2E" --site "$PUBLIC_SITE" --timeout 30
+          ( set +e; node ci/web-peer.mjs --dir "$BH_E2E" --site "$PUBLIC_SITE" --timeout 45
             echo $? > "$BH_OUT/web-peer.exit" ) > "$BH_OUT/web-peer.log" 2>&1 &
           sleep 2
           cat "$BH_OUT/web-peer.log"
 
       - name: UI tests on the simulator
-        timeout-minutes: 30
+        timeout-minutes: 40
         env:
           TEST_RUNNER_BH_SHOTS_DIR: ${{ runner.temp }}/bh/shots
           TEST_RUNNER_BH_E2E_DIR: ${{ runner.temp }}/bh/e2e

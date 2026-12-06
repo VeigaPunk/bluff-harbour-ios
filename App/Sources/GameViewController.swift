@@ -185,6 +185,9 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     private func makeWebView() -> WKWebView {
         let content = WKUserContentController()
         for script in HostBridge.scripts() { content.addUserScript(script) }
+        #if DEBUG
+        if let seed = seedStorageScript() { content.addUserScript(seed) }
+        #endif
         content.add(WeakScriptMessageHandler(self), name: HostBridge.messageName)
 
         let config = WKWebViewConfiguration()
@@ -585,6 +588,33 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         nil
     }
+
+    // MARK: - Saved data from an older version (-BHSeedStorage test hook, Debug builds only)
+
+    #if DEBUG
+    /// `-BHSeedStorage '{"key": "stored value", …}'`: before the game's first script runs, writes those localStorage
+    /// entries on the app's origin, as an earlier version of the game left them, so a UI test can launch the way an
+    /// update installed over that version does. Written once per launch (a later reload keeps what the page changed).
+    private func seedStorageScript() -> WKUserScript? {
+        guard let i = launchArguments.firstIndex(of: "-BHSeedStorage"), i + 1 < launchArguments.count,
+              let entries = try? JSONSerialization.jsonObject(with: Data(launchArguments[i + 1].utf8)) as? [String: String],
+              let data = try? JSONSerialization.data(withJSONObject: entries, options: [.sortedKeys]),
+              let json = String(data: data, encoding: .utf8)
+        else { return nil }
+        Log.notice("web: seeding \(entries.count) localStorage entries (-BHSeedStorage)")
+        let source = """
+        (function () {
+          try {
+            if (sessionStorage.getItem('bh-seeded')) return;
+            sessionStorage.setItem('bh-seeded', '1');
+            var seed = \(json);
+            Object.keys(seed).forEach(function (k) { localStorage.setItem(k, seed[k]); });
+          } catch (e) {}
+        })();
+        """
+        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+    }
+    #endif
 
     // MARK: - Diagnostics (-BHDiagnostics test hook)
 

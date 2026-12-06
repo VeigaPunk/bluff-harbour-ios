@@ -75,7 +75,16 @@ final class ReleaseSmokeTests: XCTestCase {
         try require("the solo table (Bid/Raise button, Liar! button or round HUD)", 45) {
             bid.exists || button(app, "Liar!").exists || staticText(app, containing: "dice on the table").exists
         }
+        // A fresh install: the first Play opens the first-table card over the table; "Deal me in" closes it.
+        let card = staticText(app, containing: "Your first table")
+        let dealMeIn = button(app, "Deal me in")
+        try require("the first-table card (a fresh install's first Play)", 20) { card.exists && dealMeIn.exists }
         settle(2)
+        shot("smoke-02a-first-table-card")
+        dealMeIn.tap()
+        try require("the first-table card to close", 10) { !card.exists }
+        note("first Play: the first-table card, closed with Deal me in")
+        settle(1)
         shot("smoke-02a-solo-table")
         try require("my turn (an enabled Bid/Raise button)", 90) { bid.exists && bid.isEnabled && bid.isHittable }
         let label = bid.label
