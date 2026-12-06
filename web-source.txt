@@ -1,8 +1,8 @@
 # Written by tools/sync-web.sh. Web/ and upstream-checks/ are untouched copies from this commit.
 repository: VeigaPunk/bluff-harbour
-commit: 1b901d015bb1d1a98a38867411c0e164414fa8e3
-subject: Tell a guest who went offline so, and keep their seat; release notes name the in-browser app link
-date: 2026-12-03T13:18:35-03:00
+commit: f1fc951bdad093f29435453e00e77bc5521429eb
+subject: Record the 1.1.0 release checks: mixed versions at one table, upgrade over 1.0.0, device checks
+date: 2026-12-06T10:30:58-03:00
 
 [Web]
 d6da05f9b8e524a49a99b72785e0bc9c74b187be assets-src/audio/lift.mp3
@@ -15,19 +15,19 @@ f68cc228dddbd75973d138def09c0d49c9933a64 assets-src/fonts/jetbrains-mono-nl-bold
 8b7e05fffdb05351013f383350c4cef1b74ee2cf assets-src/fonts/jetbrains-mono-nl-regular.woff2
 6bebad88a335efa8174cacb6f2a1e85028222dd1 assets-src/music/chill-ol-fan.ogg
 2c430f40c3584c2d1dae6a8718f636b97f9fac4b assets-src/music/stare-away-to-heaven.ogg
-2dfb2ade3d312225b80fa87851189f5f62333fdb client.js
-ad23a5ce647735d83e750bdff244d1d20491f65a index.html
-06c9bc655a26c420b0e8c41158a46beb3c8edb46 logic.js
+a1899f29caf5d2547d78dd9c943f11e5eb2bd11c client.js
+29482e7821d313f5b8d59e814bc37e4bd2e2fe79 index.html
+8af2c44351b13963fef4c086f8eee2bd46bf9356 logic.js
 7dfb8dd9dbd0f800abdb22f2f7456f160bd9a086 music.css
-7a0bd68686284e875498d0fd51bc5995e7551204 src/audio.js
+2dd15724564174737e88e50d96a68949458801ae src/audio.js
 104c4e07d89dd2fab5d0ecc8233677baa869d187 src/layout.js
 b5439151477faf0501ac2b002c04ac584eb7558d src/music.js
 6cb28d69b7f859b5e3b32bef1d2b223f75a6d018 src/net.js
-432227dea7c6c315f05e1aafbe85827c6e65dd06 src/render.js
+2733b2ef655abe99734c252fddcf31c50988654c src/render.js
 1f3e9e96aa8bd74b1f9e43d129732c51392cb36c src/room.js
 cb2f446c8f10bf09237810d1e4718a79e2d30ace src/tracks.js
 6d7990023ced712471719c8d09362f90324b010e src/ui.js
-592875c324eaf2faeba4cd297ae5dd14abb8e431 style.css
+8f8fc2372c7c9668ffdc25c6f5b88c215a161ae3 style.css
 fca73bd7f86080f48d3f98e8899484923eea8839 vendor/peerjs/LICENSE
 77d84ffc5c5d66a5329c57e0feafe03518e9929b vendor/peerjs/peerjs.min.js
 748f59feaf920e2fb98668bef3542ae7640748e4 vendor/peerjs/peerjs.min.js.map
