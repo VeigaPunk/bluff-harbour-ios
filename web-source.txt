@@ -1,8 +1,8 @@
 # Written by tools/sync-web.sh. Web/ and upstream-checks/ are untouched copies from this commit.
 repository: VeigaPunk/bluff-harbour
-commit: f1fc951bdad093f29435453e00e77bc5521429eb
-subject: Record the 1.1.0 release checks: mixed versions at one table, upgrade over 1.0.0, device checks
-date: 2026-12-06T10:30:58-03:00
+commit: c963a39674d7d366101705cd92b94ace69e7ca59
+subject: Boot: a menu screen opened during the 450 ms preloader stays the game's screen
+date: 2026-12-06T12:32:49-03:00
 
 [Web]
 d6da05f9b8e524a49a99b72785e0bc9c74b187be assets-src/audio/lift.mp3
@@ -15,19 +15,19 @@ f68cc228dddbd75973d138def09c0d49c9933a64 assets-src/fonts/jetbrains-mono-nl-bold
 8b7e05fffdb05351013f383350c4cef1b74ee2cf assets-src/fonts/jetbrains-mono-nl-regular.woff2
 6bebad88a335efa8174cacb6f2a1e85028222dd1 assets-src/music/chill-ol-fan.ogg
 2c430f40c3584c2d1dae6a8718f636b97f9fac4b assets-src/music/stare-away-to-heaven.ogg
-a1899f29caf5d2547d78dd9c943f11e5eb2bd11c client.js
-29482e7821d313f5b8d59e814bc37e4bd2e2fe79 index.html
+e6616d5f7f6b145bff48b5068db78096414d165c client.js
+5ee7533cc3fd02cfa828e5052be8ee901e19ff96 index.html
 8af2c44351b13963fef4c086f8eee2bd46bf9356 logic.js
 7dfb8dd9dbd0f800abdb22f2f7456f160bd9a086 music.css
-2dd15724564174737e88e50d96a68949458801ae src/audio.js
+5ffa874af11ddeefb1fd2edf4e61572d6c5c2591 src/audio.js
 104c4e07d89dd2fab5d0ecc8233677baa869d187 src/layout.js
-b5439151477faf0501ac2b002c04ac584eb7558d src/music.js
+ec475ee820d09bdcb158f89a5543facfe6149dd8 src/music.js
 6cb28d69b7f859b5e3b32bef1d2b223f75a6d018 src/net.js
 2733b2ef655abe99734c252fddcf31c50988654c src/render.js
 1f3e9e96aa8bd74b1f9e43d129732c51392cb36c src/room.js
-cb2f446c8f10bf09237810d1e4718a79e2d30ace src/tracks.js
+5945b70042af2fc5ee8d1843b9f5ab91f58c4fe6 src/tracks.js
 6d7990023ced712471719c8d09362f90324b010e src/ui.js
-8f8fc2372c7c9668ffdc25c6f5b88c215a161ae3 style.css
+15238b9d6c5406f4004ebd5fd7194a55096db8fd style.css
 fca73bd7f86080f48d3f98e8899484923eea8839 vendor/peerjs/LICENSE
 77d84ffc5c5d66a5329c57e0feafe03518e9929b vendor/peerjs/peerjs.min.js
 748f59feaf920e2fb98668bef3542ae7640748e4 vendor/peerjs/peerjs.min.js.map
