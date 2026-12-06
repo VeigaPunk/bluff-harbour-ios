@@ -1,5 +1,5 @@
 {
-  "name": "bluff-harbour-ipa-ci",
+  "name": "bluff-harbour-ios-ci",
   "private": true,
   "description": "Browser side of the iOS app's lobby interop test (ci/web-peer.mjs).",
   "type": "module",
