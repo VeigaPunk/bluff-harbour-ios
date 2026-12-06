@@ -8,10 +8,19 @@
       "bundleIdentifier": "io.github.veigapunk.bluffharbour",
       "developerName": "VeigaPunk",
       "subtitle": "Liar's dice at a dockside tavern table.",
-      "localizedDescription": "Play liar's dice alone against computer players, or open a lobby and share the room code with friends on the website, Android or iOS. The same game as the website and the Android app 1.1.0.",
+      "localizedDescription": "Play liar's dice alone against computer players, or open a lobby and share the room code with friends on the website, Android or iOS. The same game as the website and the Android app 1.1.2.",
       "iconURL": "https://raw.githubusercontent.com/VeigaPunk/bluff-harbour-ios/main/App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
       "category": "games",
       "versions": [
+        {
+          "version": "1.1.2",
+          "buildVersion": "6",
+          "date": "2026-12-06",
+          "localizedDescription": "Bluff Harbour 1.1.2 (iOS skipped 1.1.1, so this brings both): the music list shows only the two pieces that play, the first-turn tip names the button you see (Bid or Raise), the decisions review says \"there were none\", and while the table waits for your move it no longer redraws its buttons and tips ten times a second. Installs over 1.1.0 and the prototype.",
+          "downloadURL": "https://github.com/VeigaPunk/bluff-harbour-ios/releases/download/v1.1.2/bluff-harbour.ipa",
+          "size": 1725680,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.1.0",
           "buildVersion": "4",
