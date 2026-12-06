@@ -1,8 +1,8 @@
 # Written by tools/sync-web.sh. Web/ and upstream-checks/ are untouched copies from this commit.
 repository: VeigaPunk/bluff-harbour
-commit: c963a39674d7d366101705cd92b94ace69e7ca59
-subject: Boot: a menu screen opened during the 450 ms preloader stays the game's screen
-date: 2026-12-06T12:32:49-03:00
+commit: 2504154679345fab28460a7dc512c3be10c82056
+subject: Android app 1.1.2 (versionCode 5): the table repaints only what changed; what's new for the release notes
+date: 2026-12-06T13:14:47-03:00
 
 [Web]
 d6da05f9b8e524a49a99b72785e0bc9c74b187be assets-src/audio/lift.mp3
@@ -15,13 +15,13 @@ f68cc228dddbd75973d138def09c0d49c9933a64 assets-src/fonts/jetbrains-mono-nl-bold
 8b7e05fffdb05351013f383350c4cef1b74ee2cf assets-src/fonts/jetbrains-mono-nl-regular.woff2
 6bebad88a335efa8174cacb6f2a1e85028222dd1 assets-src/music/chill-ol-fan.ogg
 2c430f40c3584c2d1dae6a8718f636b97f9fac4b assets-src/music/stare-away-to-heaven.ogg
-e6616d5f7f6b145bff48b5068db78096414d165c client.js
+8098131172d673f6783342932b855f91717f6b65 client.js
 5ee7533cc3fd02cfa828e5052be8ee901e19ff96 index.html
 8af2c44351b13963fef4c086f8eee2bd46bf9356 logic.js
 7dfb8dd9dbd0f800abdb22f2f7456f160bd9a086 music.css
 5ffa874af11ddeefb1fd2edf4e61572d6c5c2591 src/audio.js
 104c4e07d89dd2fab5d0ecc8233677baa869d187 src/layout.js
-ec475ee820d09bdcb158f89a5543facfe6149dd8 src/music.js
+110b6fbc6422b64e28b0a1f2e0222a38252e89ec src/music.js
 6cb28d69b7f859b5e3b32bef1d2b223f75a6d018 src/net.js
 2733b2ef655abe99734c252fddcf31c50988654c src/render.js
 1f3e9e96aa8bd74b1f9e43d129732c51392cb36c src/room.js

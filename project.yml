@@ -16,10 +16,10 @@ settings:
     SUPPORTS_MACCATALYST: NO
     SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
-    MARKETING_VERSION: "1.1.1"
-    # Began at the Android versionCode (2); raised for each iOS build that ships (the 1.0.0 prototype shipped 2 and 3,
-    # 1.1.0 shipped 4), so every new IPA installs over the one before it.
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.1.2"
+    # Began at the Android versionCode (2); raised for each iOS build (the 1.0.0 prototype shipped 2 and 3, 1.1.0
+    # shipped 4, 1.1.1 was built as 5 and never released), so every new IPA installs over the one before it.
+    CURRENT_PROJECT_VERSION: "6"
     # Unsigned device builds (CI passes CODE_SIGNING_ALLOWED=NO, then ad-hoc signs the .app; sideloading tools
     # re-sign with the player's Apple ID). Simulator builds sign to run locally, no team needed.
     CODE_SIGN_STYLE: Manual
