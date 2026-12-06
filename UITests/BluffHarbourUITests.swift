@@ -86,10 +86,14 @@ final class BluffHarbourUITests: XCTestCase {
         }
         print("note: my turn waited 35 s under the first-table card")
 
-        // Greenhorn on the card deals the table again at those stakes, the card still open.
+        // Greenhorn on the card deals the table again at those stakes, the card still open. The HUD then names the
+        // stakes ("Greenhorn table", the name a text of its own): one more element labelled Greenhorn than the
+        // card's own button.
+        let greenhorns = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", "Greenhorn"))
+        let before = greenhorns.count
         element(app, "Greenhorn").tap()
         try require("the Greenhorn table (HUD) with the card still open", 20) {
-            shows(app, "Greenhorn table") && card.exists && shows(app, "A good table to learn on")
+            greenhorns.count > before && card.exists && shows(app, "A good table to learn on")
         }
         settle(1)
         shot("02a-first-table-greenhorn")
@@ -121,9 +125,12 @@ final class BluffHarbourUITests: XCTestCase {
         button(app, containing: "Old Mags").tap()
         settle(1)
         shot("02c-setup-heads-up-greenhorn")
-        try waitForButton(app, "Sit down", timeout: 10).tap()
+        let sitDown = button(app, containing: "Sit down")
+        try require("the Sit down button", 10) { sitDown.exists && sitDown.isEnabled }
+        sitDown.tap()
         let bid = bidButton(app)
-        try require("the heads-up Greenhorn table (10 dice)", 30) { shows(app, "Greenhorn table") && shows(app, "10 dice on the table") }
+        // At the table the only element labelled Greenhorn is the HUD's stakes name.
+        try require("the heads-up Greenhorn table (10 dice)", 30) { element(app, "Greenhorn").exists && shows(app, "10 dice on the table") }
         if staticText(app, containing: "Your first table").exists {
             throw UITestFailure(description: "the first-table card came back on the second table")
         }
@@ -178,7 +185,7 @@ final class BluffHarbourUITests: XCTestCase {
         let card = staticText(app, containing: "Your first table")
         try require("the first-table card on the first table after the update", 20) { card.exists }
         try require("the 1.0.0 table settings (ones not wild, exact call, Harbour stakes)", 10) {
-            shows(app, "Ones not wild") && shows(app, "Exact call") && !shows(app, "Greenhorn table") && !shows(app, "Veteran table")
+            shows(app, "Ones not wild") && shows(app, "Exact call") && shows(app, "The house table")
         }
         try require("three seats (two computer players, as saved)", 10) { shows(app, "15 dice on the table") }
         settle(1)
