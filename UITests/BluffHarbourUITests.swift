@@ -135,14 +135,20 @@ final class BluffHarbourUITests: XCTestCase {
             throw UITestFailure(description: "the first-table card came back on the second table")
         }
 
-        // Bid when no bid stands, call every standing bid a lie, hurry the count: the table ends within minutes.
+        // Bid when no bid stands, call every standing bid a lie: the table ends within minutes. A reveal deals the
+        // next round by itself 4.5 s after the call (logic.js revealTicks), and Next round goes with it. So Next round
+        // is pressed once, as the reveal appears (the first press hurries the count), and the test then waits for the
+        // table's next stable state (the next round dealt, or the result) instead of pressing into the table's own move.
         let liar = button(app, "Liar!")
-        var moves = 0
+        let dealAgain = button(app, "Deal again")
+        var moves = 0, reveals = 0, stuck = false
         try require("the result screen", 300) {
-            if button(app, "Deal again").exists { return true }
+            if dealAgain.exists { return true }
             let next = continueButton(app)
             if next.exists && next.isHittable {
                 next.tap()
+                reveals += 1
+                if !poll(10, until: { !next.exists || dealAgain.exists }) { stuck = true; return true }
             } else if liar.exists && liar.isEnabled && liar.isHittable {
                 liar.tap()
                 moves += 1
@@ -152,7 +158,12 @@ final class BluffHarbourUITests: XCTestCase {
             }
             return false
         }
-        print("note: the table ended after \(moves) moves of mine")
+        if stuck {
+            failShots += 1
+            shot("FAIL-\(testName)-\(failShots)")
+            throw UITestFailure(description: "the reveal was still up 10 s after Next round (it ends by itself after 4.5 s)")
+        }
+        print("note: the table ended after \(moves) moves of mine and \(reveals) reveals hurried with Next round")
         try require("the decisions review on the result screen", 10) { shows(app, "You chose like the Old Salt on") }
         settle(1.5)
         shot("03b-result-review")
