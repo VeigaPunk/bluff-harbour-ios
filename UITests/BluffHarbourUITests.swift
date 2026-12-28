@@ -93,6 +93,11 @@ final class BluffHarbourUITests: XCTestCase {
         let greenhorns = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", "Greenhorn"))
         let before = greenhorns.count
         element(app, "Greenhorn").tap()
+        if !poll(8, until: { shows(app, "A good table to learn on") }) {
+            print("note: the first tap on Greenhorn did not register; tapping its centre once more")
+            shot("02-greenhorn-first-tap")
+            element(app, "Greenhorn").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
         try require("the Greenhorn table (HUD) with the card still open", 20) {
             greenhorns.count > before && card.exists && shows(app, "A good table to learn on")
         }
@@ -230,7 +235,8 @@ final class BluffHarbourUITests: XCTestCase {
         try waitForButton(app, "Play", timeout: 60).tap()
         try waitForButton(app, "Deal me in", timeout: 20).tap()
         try require("the table", 20) { shows(app, "20 dice in play") }
-        try waitForButton(app, "Table menu", timeout: 10).tap()
+        try require("the Table menu button", 10) { menuButton(app).exists }
+        menuButton(app).tap()
         try require("the table menu", 10) { shows(app, "The table waits") && button(app, "Back to the table").exists }
         settle(1)
         shot("13-table-menu")
@@ -245,7 +251,7 @@ final class BluffHarbourUITests: XCTestCase {
         settle(1)
         shot("13a-title-resume")
         resumeAgain.tap()
-        try require("the same table back", 20) { shows(app, "dice in play") && button(app, "Table menu").exists }
+        try require("the same table back", 20) { shows(app, "dice in play") && menuButton(app).exists }
         settle(1)
         shot("13b-resumed-table")
     }
@@ -469,6 +475,10 @@ final class BluffHarbourUITests: XCTestCase {
     private func button(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
     }
+
+    /// The three lines in the HUD's corner. A button with aria-haspopup reaches the tests as another type than a plain one.
+    @MainActor
+    private func menuButton(_ app: XCUIApplication) -> XCUIElement { element(app, "Table menu") }
 
     @MainActor
     private func button(_ app: XCUIApplication, containing text: String) -> XCUIElement {
