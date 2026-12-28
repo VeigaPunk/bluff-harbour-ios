@@ -272,6 +272,9 @@ final class BluffHarbourUITests: XCTestCase {
         try waitForButton(app, "Create lobby", timeout: 60).tap()
         var code = ""
         try require("a six-character room code (the lobby reached the signalling server)", 90) {
+            // The first tap after a launch can get lost: still on the title means it did.
+            let create = button(app, "Create lobby")
+            if create.exists && create.isHittable { create.tap(); settle(2) }
             code = roomCode(app) ?? ""
             return !code.isEmpty
         }
