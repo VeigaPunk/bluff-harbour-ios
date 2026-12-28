@@ -128,7 +128,10 @@ final class BluffHarbourUITests: XCTestCase {
             shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
         }
         // The first computer player's card: one seat against you.
-        let mags = button(app, containing: "Old Mags")
+        // It can be pressed in, and WebKit gives such a button the type of a switch.
+        let mags = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS[c] %@ AND elementType IN %@", "Old Mags",
+            [XCUIElement.ElementType.button, .switch, .toggle].map(\.rawValue))).firstMatch
         try require("Old Mags's card", 20) { mags.exists && mags.isHittable }
         mags.tap()
         settle(1)
