@@ -8,6 +8,16 @@ The APK is a WebView wrapper (`android/` in the dev repo `VeigaPunk/bluff-harbou
 
 The source's own checks pass on the synced copy (`tools/check-web.sh`): `node design/tests/harness.mjs` → PASS, `node design/tests/room.mjs` → 145 passed, 0 failed.
 
+### What 1.2.0 changes for the shell
+
+`Web/` is now the 26 files of dev-repo commit `7f7d55c` (Android 1.2.0, versionCode 6); the iOS app is 1.2.0, build 7. The Android 1.2.0 APK leaves out `vendor/peerjs/peerjs.min.js.map`, which only developer tools read; `Web/` still carries it. The bridge, the invite format and the lobby protocol are the same, so the Swift shell needed nothing new.
+
+- **Table menu and kept tables**: web code. The unfinished table is in `localStorage`, on the same fixed origin as the settings (row 3); `test2dLeaveAndResume` closes the app and resumes it.
+- **Back** (row 16): Android's Back steps through the game's screens. iOS has no Back button; the table menu opens from the round panel, and Escape does the same on a hardware keyboard.
+- **UI tests**: the HUD now reads "dice in play", and Play reads "New table" while a table is kept.
+
+The evidence below is for the versions it names.
+
 ### What 1.1.2 changes for the shell
 
 1.1.2 changes two web files (`client.js`, `src/music.js`); the bridge, the invite format, the lobby protocol and the 26 paths are the same, so the Swift shell needed nothing new. Read against the shell:

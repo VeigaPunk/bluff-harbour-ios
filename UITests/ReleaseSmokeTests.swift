@@ -53,7 +53,7 @@ final class ReleaseSmokeTests: XCTestCase {
         } else {
             note("the launch splash was already gone when the launch returned (the workflow's launch burst has it)")
         }
-        try waitForButton(app, "Play", timeout: 60)
+        try waitForTitle(app, timeout: 60)
         for label in ["Create lobby", "Join lobby", "Table setup", "How to Play"] {
             try require("the \(label) button on the title screen", 15) { button(app, label).exists }
         }
@@ -74,6 +74,7 @@ final class ReleaseSmokeTests: XCTestCase {
         let bid = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR label ==[c] %@", "Bid", "Raise")).firstMatch
         try require("the solo table (Bid/Raise button, Liar! button or round HUD)", 45) {
             bid.exists || button(app, "Liar!").exists || staticText(app, containing: "dice on the table").exists
+                || staticText(app, containing: "dice in play").exists
         }
         // A fresh install: the first Play opens the first-table card over the table; "Deal me in" closes it.
         let card = staticText(app, containing: "Your first table")
@@ -159,7 +160,7 @@ final class ReleaseSmokeTests: XCTestCase {
         let close = button(app, "Close lobby")
         try require("the Close lobby button", 20) { close.exists && close.isHittable }
         close.tap()
-        try require("the title screen after closing the lobby", 20) { button(app, "Play").exists }
+        try require("the title screen after closing the lobby", 20) { (button(app, "Play").exists || button(app, "New table").exists) }
         note("share sheet dismissed, lobby closed, back on the title screen")
     }
 
@@ -195,7 +196,7 @@ final class ReleaseSmokeTests: XCTestCase {
         let back = button(app, "Back to title")
         try require("the Back to title button", 10) { back.exists && back.isHittable }
         back.tap()
-        try require("the title screen", 20) { button(app, "Play").exists }
+        try require("the title screen", 20) { (button(app, "Play").exists || button(app, "New table").exists) }
     }
 
     // MARK: - 5. Deep links through the system's URL routing (xcrun simctl openurl)
@@ -205,7 +206,7 @@ final class ReleaseSmokeTests: XCTestCase {
         guard BH.dir("BH_SMOKE_IPC") != nil else { throw XCTSkip("BH_SMOKE_IPC is not set: no simctl openurl helper") }
         let app = XCUIApplication(bundleIdentifier: bundleID)
         launch(app)
-        try waitForButton(app, "Play", timeout: 60)
+        try waitForTitle(app, timeout: 60)
 
         // Warm: the app is in the background when the link arrives.
         XCUIDevice.shared.press(.home)
@@ -229,7 +230,7 @@ final class ReleaseSmokeTests: XCTestCase {
         note("the deep-link join was tried: \"Could not join\" (no room ABCDEF exists)")
         let back = button(app, "Back to title")
         if back.exists && back.isHittable { back.tap() }
-        try require("the title screen", 20) { button(app, "Play").exists }
+        try require("the title screen", 20) { (button(app, "Play").exists || button(app, "New table").exists) }
 
         // Malformed: the app's own alert.
         try openURL("bluffharbour://join?room=BAD")
@@ -263,7 +264,7 @@ final class ReleaseSmokeTests: XCTestCase {
     func testSmoke6BackgroundAndRelaunch() throws {
         let app = XCUIApplication(bundleIdentifier: bundleID)
         launch(app)
-        try waitForButton(app, "Play", timeout: 60)
+        try waitForTitle(app, timeout: 60)
         XCUIDevice.shared.press(.home)
         try require("the app to go to the background", 15) { app.state != .runningForeground }
         let start = Date()
@@ -272,7 +273,7 @@ final class ReleaseSmokeTests: XCTestCase {
         app.activate()
         try requireForeground(app, "after returning from the background")
         XCUIDevice.shared.orientation = .landscapeLeft
-        try waitForButton(app, "Play", timeout: 30)
+        try waitForTitle(app, timeout: 30)
         try require("the title's other buttons", 10) { button(app, "Join lobby").exists && button(app, "How to Play").exists }
         settle(1)
         shot("smoke-06a-after-background")
@@ -281,7 +282,7 @@ final class ReleaseSmokeTests: XCTestCase {
         app.terminate()
         try require("the app to stop", 15) { app.state == .notRunning }
         launch(app)
-        try waitForButton(app, "Play", timeout: 60)
+        try waitForTitle(app, timeout: 60)
         try require("the title's other buttons", 10) { button(app, "Join lobby").exists && button(app, "How to Play").exists }
         try require("the launch splash to fade out", 15) { !app.descendants(matching: .any)["splash"].exists }
         settle(1)
@@ -292,6 +293,13 @@ final class ReleaseSmokeTests: XCTestCase {
     // MARK: - App
 
     /// Launches (terminating any running copy) with no arguments at all: the release binary has no test hooks.
+    /// The title screen: #start reads "Play", or "New table" beside Resume while an unfinished solo table is kept.
+    @MainActor
+    private func waitForTitle(_ app: XCUIApplication, timeout: TimeInterval) throws {
+        let start = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR label ==[c] %@", "Play", "New table")).firstMatch
+        try require("the title screen (Play or New table)", timeout) { start.exists && start.isEnabled }
+    }
+
     @MainActor
     private func launch(_ app: XCUIApplication) {
         XCUIDevice.shared.orientation = .landscapeLeft

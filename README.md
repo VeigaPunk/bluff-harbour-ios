@@ -26,7 +26,7 @@ The tool signs the app with your own Apple ID; a free one is enough. With a free
 
 ## What the app is
 
-The same Bluff Harbour game the website serves and the Android app 1.1.2 bundles, file for file, inside a small iOS shell (Swift and WebKit). The shell serves the game from inside the app, so solo tables need no network, and adds what a phone app needs: the share sheet for invites, invite links, landscape full screen, the screen kept on, a keyboard that never covers the name or code field, and a launch splash.
+The same Bluff Harbour game the website serves and the Android app 1.2.0 bundles, file for file, inside a small iOS shell (Swift and WebKit). The shell serves the game from inside the app, so solo tables need no network, and adds what a phone app needs: the share sheet for invites, invite links, landscape full screen, the screen kept on, a keyboard that never covers the name or code field, and a launch splash.
 
 Since the 1.0.0 prototype:
 
@@ -36,8 +36,9 @@ Since the 1.0.0 prototype:
 - When a table ends, the result screen looks back at your decisions next to the Old Salt's.
 - Short tips at your dice, the slate and the bid picker until your first move; a held beat before the cups lift. A tap or **Next** hurries a reveal.
 - New in 1.1.2 (the iOS app skipped 1.1.1, so this brings both): the music list shows only the two pieces that play, the first-turn tip names the button you see (Bid or Raise), the decisions review says "there were none" rather than "there were 0", and while the table waits for your move it no longer redraws its buttons and tips ten times a second.
+- New in 1.2.0: a table menu (tap the round panel) to read the rules again or leave; an unfinished table against the computer is kept, and the title screen offers to resume it; smoother animation and lower battery use.
 
-Lobbies are unchanged: the 1.0.0 prototype, 1.1.0, 1.1.2, the Android apps and the website still sit at the same tables.
+Lobbies are unchanged: the 1.0.0 prototype, 1.1.0, 1.1.2, 1.2.0, the Android apps and the website still sit at the same tables.
 
 What it is not:
 
