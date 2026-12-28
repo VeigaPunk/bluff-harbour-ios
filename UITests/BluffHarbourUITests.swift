@@ -128,7 +128,9 @@ final class BluffHarbourUITests: XCTestCase {
             shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
         }
         // The first computer player's card: one seat against you.
-        button(app, containing: "Old Mags").tap()
+        let mags = button(app, containing: "Old Mags")
+        try require("Old Mags's card", 20) { mags.exists && mags.isHittable }
+        mags.tap()
         settle(1)
         shot("02c-setup-heads-up-greenhorn")
         let sitDown = button(app, containing: "Sit down")
