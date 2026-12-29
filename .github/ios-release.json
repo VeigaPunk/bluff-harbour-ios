@@ -1,0 +1,9 @@
+{
+  "tag": "v1.2.0",
+  "title": "Bluff Harbour 1.2.0",
+  "file": "bluff-harbour.ipa",
+  "run": 52402160858,
+  "artifact": "bluff-harbour-ipa",
+  "sha256": "daeeec72de2a25510709fc8984697af27fe61dcb2b55a9b4a8aab1af68dc0976",
+  "notes": "## iPhone\n\n`bluff-harbour.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256: `daeeec72de2a25510709fc8984697af27fe61dcb2b55a9b4a8aab1af68dc0976`\n"
+}
