@@ -1,8 +1,8 @@
 # Written by tools/sync-web.sh. Web/ and upstream-checks/ are untouched copies from this commit.
 repository: VeigaPunk/bluff-harbour
-commit: 2504154679345fab28460a7dc512c3be10c82056
-subject: Android app 1.1.2 (versionCode 5): the table repaints only what changed; what's new for the release notes
-date: 2026-12-06T13:14:47-03:00
+commit: 7f7d55c617ed7d9eb712328818e2aaefac9235ff
+subject: Point the download links at the published APK
+date: 2026-12-22T15:59:25-03:00
 
 [Web]
 d6da05f9b8e524a49a99b72785e0bc9c74b187be assets-src/audio/lift.mp3
@@ -15,24 +15,24 @@ f68cc228dddbd75973d138def09c0d49c9933a64 assets-src/fonts/jetbrains-mono-nl-bold
 8b7e05fffdb05351013f383350c4cef1b74ee2cf assets-src/fonts/jetbrains-mono-nl-regular.woff2
 6bebad88a335efa8174cacb6f2a1e85028222dd1 assets-src/music/chill-ol-fan.ogg
 2c430f40c3584c2d1dae6a8718f636b97f9fac4b assets-src/music/stare-away-to-heaven.ogg
-8098131172d673f6783342932b855f91717f6b65 client.js
-5ee7533cc3fd02cfa828e5052be8ee901e19ff96 index.html
-8af2c44351b13963fef4c086f8eee2bd46bf9356 logic.js
-7dfb8dd9dbd0f800abdb22f2f7456f160bd9a086 music.css
-5ffa874af11ddeefb1fd2edf4e61572d6c5c2591 src/audio.js
+46d7fc2bd7cc5a34f398c29cb72016ac8c5419fa client.js
+d637d8cde704094b7c1ab2d3f22ab7844c5dee47 index.html
+a19389193b941c94f500b68b15f6ac7a205a9734 logic.js
+de8c46c7625085f5516c8208e4b05fb3f826ead5 music.css
+f090398ccd17a29d924ce1339cdba3ae3910271d src/audio.js
 104c4e07d89dd2fab5d0ecc8233677baa869d187 src/layout.js
-110b6fbc6422b64e28b0a1f2e0222a38252e89ec src/music.js
+d544c68dca2952724c670aebe8c4fd83f9fcb679 src/music.js
 6cb28d69b7f859b5e3b32bef1d2b223f75a6d018 src/net.js
-2733b2ef655abe99734c252fddcf31c50988654c src/render.js
+9f156fd6a3f1e687a056e35903999ca686185248 src/render.js
 1f3e9e96aa8bd74b1f9e43d129732c51392cb36c src/room.js
 5945b70042af2fc5ee8d1843b9f5ab91f58c4fe6 src/tracks.js
 6d7990023ced712471719c8d09362f90324b010e src/ui.js
-15238b9d6c5406f4004ebd5fd7194a55096db8fd style.css
+fb22af315db13dcd33d1e00c1ac6cccb50cc1a1d style.css
 fca73bd7f86080f48d3f98e8899484923eea8839 vendor/peerjs/LICENSE
 77d84ffc5c5d66a5329c57e0feafe03518e9929b vendor/peerjs/peerjs.min.js
 748f59feaf920e2fb98668bef3542ae7640748e4 vendor/peerjs/peerjs.min.js.map
 
 [upstream-checks]
-6c922085a7c8cdd8f25c2ad856ad47065fd4cb1a app/links.js
+6e6252be8cf1bfb4a5fad930553f27bb83efcb25 app/links.js
 ffe6ed96be2830001960d5634f8a24aa36033bbf design/tests/harness.mjs
-32c6fc8dd32c4ab873b9c3590d204d99a0858616 design/tests/room.mjs
+86fa25d31f3b421d324a1e59f85985862d5caf36 design/tests/room.mjs

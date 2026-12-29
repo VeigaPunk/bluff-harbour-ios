@@ -9,8 +9,9 @@ import XCTest
 //   BH_E2E_DIR    coordination directory shared with ci/web-peer.mjs (the file protocol is described at the top of
 //                 that script). Unset: the browser-interop parts are skipped with XCTSkip; the screenshots of the
 //                 title, solo table, lobby and join screens are still taken.
-// The tests run in name order (test1 … test6): test2a, test2b and test2c play solo tables (a first table on a fresh
-// install, a table played to the result screen, a launch over saved data shaped as the 1.0.0 game left it);
+// The tests run in name order (test1 … test6): test2a to test2d play solo tables (a first table on a fresh
+// install, a table played to the result screen, a launch over saved data shaped as the 1.0.0 game left it, a table
+// left and resumed);
 // test4 and test5 follow the browser's phase B started by test3's end; test6 needs nothing from the others (it makes
 // the start page fail and photographs the app's Retry message).
 
@@ -92,6 +93,11 @@ final class BluffHarbourUITests: XCTestCase {
         let greenhorns = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@", "Greenhorn"))
         let before = greenhorns.count
         element(app, "Greenhorn").tap()
+        if !poll(8, until: { shows(app, "A good table to learn on") }) {
+            print("note: the first tap on Greenhorn did not register; tapping its centre once more")
+            shot("02-greenhorn-first-tap")
+            element(app, "Greenhorn").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
         try require("the Greenhorn table (HUD) with the card still open", 20) {
             greenhorns.count > before && card.exists && shows(app, "A good table to learn on")
         }
@@ -122,7 +128,12 @@ final class BluffHarbourUITests: XCTestCase {
             shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
         }
         // The first computer player's card: one seat against you.
-        button(app, containing: "Old Mags").tap()
+        // It can be pressed in, and WebKit gives such a button the type of a switch.
+        let mags = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS[c] %@ AND elementType IN %@", "Old Mags",
+            [XCUIElement.ElementType.button, .switch, .toggle].map(\.rawValue))).firstMatch
+        try require("Old Mags's card", 20) { mags.exists && mags.isHittable }
+        mags.tap()
         settle(1)
         shot("02c-setup-heads-up-greenhorn")
         let sitDown = button(app, containing: "Sit down")
@@ -130,7 +141,7 @@ final class BluffHarbourUITests: XCTestCase {
         sitDown.tap()
         let bid = bidButton(app)
         // At the table the only element labelled Greenhorn is the HUD's stakes name.
-        try require("the heads-up Greenhorn table (10 dice)", 30) { element(app, "Greenhorn").exists && shows(app, "10 dice on the table") }
+        try require("the heads-up Greenhorn table (10 dice)", 30) { element(app, "Greenhorn").exists && shows(app, "10 dice in play") }
         if staticText(app, containing: "Your first table").exists {
             throw UITestFailure(description: "the first-table card came back on the second table")
         }
@@ -198,7 +209,7 @@ final class BluffHarbourUITests: XCTestCase {
         try require("the 1.0.0 table settings (ones not wild, exact call, Harbour stakes)", 10) {
             shows(app, "Ones not wild") && shows(app, "Exact call") && shows(app, "The house table")
         }
-        try require("three seats (two computer players, as saved)", 10) { shows(app, "15 dice on the table") }
+        try require("three seats (two computer players, as saved)", 10) { shows(app, "15 dice in play") }
         settle(1)
         shot("12a-upgrade-first-table")
         button(app, "Deal me in").tap()
@@ -208,9 +219,10 @@ final class BluffHarbourUITests: XCTestCase {
         settle(3)
         app.terminate()
         app = launch(reset: false)
-        try waitForButton(app, "Play", timeout: 60).tap()
+        // The table left unfinished is offered again, so Play now reads New table.
+        try waitForButton(app, "New table", timeout: 60).tap()
         let bid = bidButton(app)
-        try require("the table after the restart", 30) { shows(app, "dice on the table") && bid.exists }
+        try require("the table after the restart", 30) { shows(app, "dice in play") && bid.exists }
         let tips = ["Only you can see them", "Your move: choose how many"]
         try require("the first-table tips (the card was read before the restart)", 60) { tips.contains { shows(app, $0) } }
         if poll(5, until: { staticText(app, containing: "Your first table").exists }) {
@@ -218,6 +230,35 @@ final class BluffHarbourUITests: XCTestCase {
         }
         settle(1)
         shot("12b-upgrade-after-restart")
+    }
+
+    /// The table menu and a solo table kept across a restart (1.2.0): leave from the menu, the title offers the round
+    /// again, and after the app was closed for good it still does and deals that table back.
+    @MainActor
+    func test2dLeaveAndResume() throws {
+        var app = launch(reset: true)
+        try waitForButton(app, "Play", timeout: 60).tap()
+        try waitForButton(app, "Deal me in", timeout: 20).tap()
+        try require("the table", 20) { shows(app, "20 dice in play") }
+        try require("the Table menu button", 10) { menuButton(app).exists }
+        menuButton(app).tap()
+        try require("the table menu", 10) { shows(app, "The table waits") && button(app, "Back to the table").exists }
+        settle(1)
+        shot("13-table-menu")
+        try waitForButton(app, "Leave table", timeout: 10).tap()
+        let resume = button(app, containing: "Resume round")
+        try require("Resume and New table on the title screen", 20) { resume.exists && button(app, "New table").exists }
+        settle(3)
+        app.terminate()
+        app = launch(reset: false)
+        let resumeAgain = button(app, containing: "Resume round")
+        try require("Resume after the app was closed", 60) { resumeAgain.exists && resumeAgain.isEnabled }
+        settle(1)
+        shot("13a-title-resume")
+        resumeAgain.tap()
+        try require("the same table back", 20) { shows(app, "dice in play") && menuButton(app).exists }
+        settle(1)
+        shot("13b-resumed-table")
     }
 
     @MainActor
@@ -231,6 +272,9 @@ final class BluffHarbourUITests: XCTestCase {
         try waitForButton(app, "Create lobby", timeout: 60).tap()
         var code = ""
         try require("a six-character room code (the lobby reached the signalling server)", 90) {
+            // The first tap after a launch can get lost: still on the title means it did.
+            let create = button(app, "Create lobby")
+            if create.exists && create.isHittable { create.tap(); settle(2) }
             code = roomCode(app) ?? ""
             return !code.isEmpty
         }
@@ -439,6 +483,10 @@ final class BluffHarbourUITests: XCTestCase {
     private func button(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
     }
+
+    /// The three lines in the HUD's corner. A button with aria-haspopup reaches the tests as another type than a plain one.
+    @MainActor
+    private func menuButton(_ app: XCUIApplication) -> XCUIElement { element(app, "Table menu") }
 
     @MainActor
     private func button(_ app: XCUIApplication, containing text: String) -> XCUIElement {
