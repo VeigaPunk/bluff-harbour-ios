@@ -1,9 +1,9 @@
 {
-  "tag": "v1.2.0",
-  "title": "Bluff Harbour 1.2.0",
+  "tag": "v1.2.1",
+  "title": "Bluff Harbour 1.2.1",
   "file": "bluff-harbour.ipa",
-  "run": 52402160858,
+  "run": 52835415751,
   "artifact": "bluff-harbour-ipa",
-  "sha256": "daeeec72de2a25510709fc8984697af27fe61dcb2b55a9b4a8aab1af68dc0976",
-  "notes": "## iPhone\n\n`bluff-harbour.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256: `daeeec72de2a25510709fc8984697af27fe61dcb2b55a9b4a8aab1af68dc0976`\n"
+  "sha256": "8abe98e0bb5b970131154ad542e9fd5098ec12b10f4b01c1ee92cfbebdc22e6d",
+  "notes": "Bluff Harbour 1.2.1 makes the iPhone and iPad app steadier. The game itself is the same as in 1.2.0.\n\n- If iOS closes the game's page to free memory while you are a guest at a table, the app opens the table's code again so you can take your seat back.\n- A floating or split keyboard on the iPad no longer pushes the game up.\n- When another app briefly uses the game's local address, your settings, record and unfinished table are kept and used again as soon as it is free.\n\n`bluff-harbour.ipa` is the iPhone and iPad version, for iOS 16.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256: `8abe98e0bb5b970131154ad542e9fd5098ec12b10f4b01c1ee92cfbebdc22e6d`\n"
 }
