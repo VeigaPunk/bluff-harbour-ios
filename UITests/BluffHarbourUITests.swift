@@ -349,13 +349,16 @@ final class BluffHarbourUITests: XCTestCase {
         settle(2)
         let name = field(app, placeholder: "Your name")
         let join = button(app, "Join")
-        if join.exists && join.isEnabled && name.exists && fieldText(name).isEmpty {
-            app.typeText(appPlayer + "\n")
-            settle(2)
-        }
-        if join.exists && join.isEnabled && join.isHittable && !shows(app, webHost) {
-            dismissKeyboard(app, tapping: "Join the table")
-            if join.exists && join.isHittable { join.tap() }
+        // As in test5: only `exists` may be asked of a Join button that is about to go, so the join gets its time first.
+        if !poll(20, until: { button(app, "Leave").exists }) {
+            if join.exists && join.isEnabled && name.exists && fieldText(name).isEmpty {
+                app.typeText(appPlayer + "\n")
+                settle(2)
+            }
+            if join.exists && join.isEnabled && join.isHittable && !shows(app, webHost) {
+                dismissKeyboard(app, tapping: "Join the table")
+                if join.exists && join.isHittable { join.tap() }
+            }
         }
         try require("\(webHost) in the app's lobby (joined by code)", 90) {
             shows(app, webHost) && button(app, "Leave").exists
