@@ -12,8 +12,8 @@ import Glibc
 /// Android app's WebViewAssetLoader: bundled files only, and a missing file is a 404, never a network request.
 ///
 /// Plain POSIX sockets, so the same file runs and is checked on Linux. Port policy: 48211, or 48212-48219 when it is
-/// taken. The port in use is remembered and tried first on the next start, because the origin (and with it
-/// localStorage: settings, record, lobby rejoin secret) includes the port.
+/// taken. The remembered port is tried first on each start and kept in UserDefaults once set, so a fallback port never
+/// replaces the origin that holds localStorage (settings, record, lobby rejoin secret, kept table).
 ///
 /// Connections are kept alive and event-driven: every socket is non-blocking and watched by dispatch sources on one
 /// serial queue, so a stalled client holds a descriptor, never a thread. A body is sent from the file in 64 KiB pieces
@@ -173,7 +173,10 @@ final class LocalServer {
             Log.notice("http: listening on 127.0.0.1:\(candidate)")
             listening = makeListening(fd: fd, port: candidate)
             port = candidate
-            UserDefaults.standard.set(Int(candidate), forKey: Self.portKey)
+            // Remembered once: a fallback port is only for this session, so the saved origin is tried again next start.
+            if !Self.ports.contains(UInt16(clamping: UserDefaults.standard.integer(forKey: Self.portKey))) {
+                UserDefaults.standard.set(Int(candidate), forKey: Self.portKey)
+            }
             DispatchQueue.main.async { [weak self] in
                 guard let self = self, self.port == candidate else { return }
                 self.onReady?(candidate)
