@@ -123,7 +123,13 @@ final class BluffHarbourUITests: XCTestCase {
     @MainActor
     func test2bTableToResult() throws {
         let app = launch(reset: false)
-        try waitForButton(app, "Table setup", timeout: 60).tap()
+        let setup = try waitForButton(app, "Table setup", timeout: 60)
+        setup.tap()
+        // As on the first-table card: a slow simulator can lose the first tap.
+        if !poll(10, until: { shows(app, "Pull up a chair") }), setup.exists, setup.isHittable {
+            print("note: the first tap on Table setup did not register; tapping it once more")
+            setup.tap()
+        }
         try require("the setup screen with the Greenhorn stakes chosen on the card", 20) {
             shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
         }
