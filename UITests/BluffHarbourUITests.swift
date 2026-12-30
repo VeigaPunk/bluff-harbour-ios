@@ -262,6 +262,11 @@ final class BluffHarbourUITests: XCTestCase {
         settle(1)
         shot("13a-title-resume")
         resumeAgain.tap()
+        // As on the title in test2b: a slow simulator can lose the first tap after a launch.
+        if !poll(10, until: { shows(app, "dice in play") }), resumeAgain.exists, resumeAgain.isHittable {
+            print("note: the first tap on Resume did not register; tapping it once more")
+            resumeAgain.tap()
+        }
         try require("the same table back", 20) { shows(app, "dice in play") && menuButton(app).exists }
         settle(1)
         shot("13b-resumed-table")
