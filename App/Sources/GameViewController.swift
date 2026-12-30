@@ -124,7 +124,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
            let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
            let window = view.window {
             let frame = view.convert(end, from: window.screen.coordinateSpace)
-            overlap = max(0, view.bounds.maxY - frame.minY)
+            // Only a keyboard docked at the bottom: a floating or undocked split keyboard leaves the bottom free.
+            if frame.maxY >= view.bounds.maxY - 2, frame.intersects(view.bounds) {
+                overlap = max(0, view.bounds.maxY - frame.minY)
+            }
         }
         let inset = overlap < Self.minKeyboardHeight ? 0 : max(0, overlap - view.safeAreaInsets.bottom)
         Log.debug("keyboard: \(note.name.rawValue) overlap \(Int(overlap)) -> inset \(Int(inset))")
@@ -549,6 +552,15 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     /// Android onRenderProcessGone: the web content process died (crash or memory pressure), start over.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         Log.notice("web: web content process terminated; reloading")
+        // A guest's saved rejoin secret only rejoins when the URL carries ?room=. Keep that code unless the page is
+        // known to be hosting (the probe lags and answers solo while joinRoom is still connecting); a host reloads
+        // plain /index.html rather than landing on a join screen for its own dead room.
+        if !room.hasPrefix("host "), pendingRoom == nil, let url = webView.url,
+           let roomParam = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+               .first(where: { $0.name == "room" })?.value,
+           case .room(let code) = Invite.normalize(roomParam) {
+            pendingRoom = code
+        }
         loadedPort = nil
         pageReady = false
         room = ""

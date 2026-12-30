@@ -123,7 +123,13 @@ final class BluffHarbourUITests: XCTestCase {
     @MainActor
     func test2bTableToResult() throws {
         let app = launch(reset: false)
-        try waitForButton(app, "Table setup", timeout: 60).tap()
+        let setup = try waitForButton(app, "Table setup", timeout: 60)
+        setup.tap()
+        // As on the first-table card: a slow simulator can lose the first tap.
+        if !poll(10, until: { shows(app, "Pull up a chair") }), setup.exists, setup.isHittable {
+            print("note: the first tap on Table setup did not register; tapping it once more")
+            setup.tap()
+        }
         try require("the setup screen with the Greenhorn stakes chosen on the card", 20) {
             shows(app, "Pull up a chair") && shows(app, "A good table to learn on")
         }
@@ -256,6 +262,11 @@ final class BluffHarbourUITests: XCTestCase {
         settle(1)
         shot("13a-title-resume")
         resumeAgain.tap()
+        // As on the title in test2b: a slow simulator can lose the first tap after a launch.
+        if !poll(10, until: { shows(app, "dice in play") }), resumeAgain.exists, resumeAgain.isHittable {
+            print("note: the first tap on Resume did not register; tapping it once more")
+            resumeAgain.tap()
+        }
         try require("the same table back", 20) { shows(app, "dice in play") && menuButton(app).exists }
         settle(1)
         shot("13b-resumed-table")
@@ -349,13 +360,16 @@ final class BluffHarbourUITests: XCTestCase {
         settle(2)
         let name = field(app, placeholder: "Your name")
         let join = button(app, "Join")
-        if join.exists && join.isEnabled && name.exists && fieldText(name).isEmpty {
-            app.typeText(appPlayer + "\n")
-            settle(2)
-        }
-        if join.exists && join.isEnabled && join.isHittable && !shows(app, webHost) {
-            dismissKeyboard(app, tapping: "Join the table")
-            if join.exists && join.isHittable { join.tap() }
+        // As in test5: only `exists` may be asked of a Join button that is about to go, so the join gets its time first.
+        if !poll(20, until: { button(app, "Leave").exists }) {
+            if join.exists && join.isEnabled && name.exists && fieldText(name).isEmpty {
+                app.typeText(appPlayer + "\n")
+                settle(2)
+            }
+            if join.exists && join.isEnabled && join.isHittable && !shows(app, webHost) {
+                dismissKeyboard(app, tapping: "Join the table")
+                if join.exists && join.isHittable { join.tap() }
+            }
         }
         try require("\(webHost) in the app's lobby (joined by code)", 90) {
             shows(app, webHost) && button(app, "Leave").exists
